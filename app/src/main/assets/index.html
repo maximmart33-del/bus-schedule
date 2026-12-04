@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Автобусы 49 • 55 — пл. Захарова — Радиогорка</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            navy: {
+              950: '#040B18',
+              900: '#08142B',
+              800: '#0D2042',
+            },
+            skyneon: '#38BDF8',
+            cyanbright: '#0EA5E9'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at 15% 10%, rgba(14, 165, 233, 0.25), transparent 45%),
+                  radial-gradient(circle at 85% 80%, rgba(56, 189, 248, 0.18), transparent 45%),
+                  linear-gradient(160deg, #040B18 0%, #07152B 55%, #040E1F 100%);
+      min-height: 100vh;
+      color: #F0F9FF;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+    .glass-panel {
+      background: rgba(10, 26, 54, 0.65);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      box-shadow: 0 10px 35px -10px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(186, 230, 253, 0.12);
+    }
+    .glass-widget {
+      background: rgba(11, 24, 42, 0.84);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65), 0 0 28px rgba(0, 210, 255, 0.16), inset 0 1px 0 rgba(186, 230, 253, 0.22);
+    }
+    .wallpaper-preview {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(0, 210, 255, 0.35), transparent 50%),
+        radial-gradient(circle at 80% 75%, rgba(2, 132, 199, 0.4), transparent 55%),
+        linear-gradient(135deg, #0b1e36 0%, #163a5f 45%, #091526 100%);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .swipe-track {
+      display: flex;
+      width: 200%;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .swipe-page {
+      width: 50%;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-400/30">
+
+  <div class="max-w-md mx-auto min-h-screen flex flex-col px-3.5 pt-3 pb-6">
+
+    <!-- Верхний переключатель режимов: Приложение / Виджет 4×3 -->
+    <div class="flex items-center justify-between gap-2 mb-3">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-sky-400 to-cyan-600 flex items-center justify-center shadow-lg shadow-sky-500/30">
+          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 6v12m8-12v12M4 10h16M5 6h14a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2zm2 12v2m10-2v2"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-sm font-bold tracking-tight text-white leading-tight">Автобусы 49 • 55</h1>
+          <p class="text-[11px] text-sky-300/80 leading-tight">пл. Захарова — Радиогорка</p>
+        </div>
+      </div>
+
+      <div class="glass-panel rounded-xl p-1 flex items-center text-xs font-semibold">
+        <button id="btnModeApp" onclick="setMode('app')" class="px-2.5 py-1.5 rounded-lg transition-all bg-sky-500 text-white shadow-md shadow-sky-500/30">
+          Приложение
+        </button>
+        <button id="btnModeWidget" onclick="setMode('widget')" class="px-2.5 py-1.5 rounded-lg transition-all text-sky-200/80 hover:text-white">
+          Виджет 4×3
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== РЕЖИМ 1: ПРИЛОЖЕНИЕ ==================== -->
+    <div id="viewApp" class="flex-1 flex flex-col">
+
+      <!-- Шапка: Время МСК и вкладки маршрутов -->
+      <div class="glass-panel rounded-2xl p-3 mb-3">
+        <div class="flex items-center justify-between mb-2.5">
+          <div>
+            <span class="text-[11px] uppercase tracking-wider text-sky-300/80 font-semibold">Время МСК</span>
+            <div id="appClock" class="text-2xl font-extrabold tracking-tight text-white tabular-nums leading-none mt-0.5">--:--:--</div>
+          </div>
+          <div class="text-right">
+            <span id="appDate" class="text-xs text-sky-200/80 font-medium block">--</span>
+          </div>
+        </div>
+
+        <!-- Вкладки 49 / 55 -->
+        <div class="grid grid-cols-2 gap-1.5 bg-navy-950/60 p-1 rounded-xl border border-sky-400/15">
+          <button id="tab49" onclick="setRoutePage(0)" class="py-2 rounded-lg text-sm font-bold transition-all bg-gradient-to-r from-sky-500 to-cyan-500 text-white shadow-lg shadow-sky-500/25">
+            Автобус № 49
+          </button>
+          <button id="tab55" onclick="setRoutePage(1)" class="py-2 rounded-lg text-sm font-bold transition-all text-sky-200/75 hover:text-white">
+            Автобус № 55
+          </button>
+        </div>
+      </div>
+
+      <!-- Свайп-контейнер для двух страниц -->
+      <div id="swipeContainer" class="overflow-hidden flex-1 rounded-2xl">
+        <div id="swipeTrack" class="swipe-track">
+          <div id="page49" class="swipe-page pr-1"></div>
+          <div id="page55" class="swipe-page pl-1"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== РЕЖИМ 2: ВИДЖЕТ 4×3 ==================== -->
+    <div id="viewWidget" class="hidden flex-1 flex flex-col items-center justify-start pt-2">
+      <div class="w-full max-w-[380px] rounded-[30px] p-3 wallpaper-preview border border-sky-400/20 shadow-2xl">
+        <div class="glass-widget rounded-[24px] p-2 w-full aspect-[4/3] flex flex-col justify-between overflow-hidden">
+          <div class="flex items-center justify-between border-b border-sky-400/25 pb-1 mb-1 px-1">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-[#00d2ff] shadow-[0_0_8px_#00d2ff]"></span>
+              <span class="text-[13.5px] font-extrabold text-white tracking-tight">Автобусы 49 • 55</span>
+            </div>
+            <div class="flex items-baseline gap-1.5">
+              <span class="text-[10.5px] uppercase text-sky-200/80 font-bold">МСК</span>
+              <span id="widgetClock" class="text-[16px] font-extrabold text-white tabular-nums leading-none">--:--:--</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 flex-1 min-h-0">
+            <div class="pr-1.5 border-r border-sky-400/25 flex flex-col min-h-0">
+              <div class="text-center text-[14px] font-extrabold text-[#00d2ff] tracking-wide leading-none mb-1">№ 49</div>
+              <div class="grid grid-cols-2 gap-1 flex-1 min-h-0" id="widget49Cols"></div>
+            </div>
+            <div class="pl-1.5 flex flex-col min-h-0">
+              <div class="text-center text-[14px] font-extrabold text-[#00d2ff] tracking-wide leading-none mb-1">№ 55</div>
+              <div class="grid grid-cols-2 gap-1 flex-1 min-h-0" id="widget55Cols"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const ROUTES = {
+      49: {
+        number: '49',
+        title: 'Автобус № 49',
+        zakharova: [
+          '07:00', '07:40', '08:20', '09:00', '09:40', '10:20', '11:00', '11:40', '12:20',
+          '14:20', '15:00', '15:40', '16:20', '17:00', '17:40', '18:20', '19:00', '19:40', '20:20', '21:00'
+        ],
+        radiogorka: [
+          '06:40', '07:20', '08:00', '08:40', '09:20', '10:00', '10:40', '11:20', '12:00', '12:40',
+          '14:40', '15:20', '16:00', '16:40', '17:20', '18:00', '18:40', '19:20', '20:00', '20:40'
+        ],
+        tableRows: [
+          ['—', '06:40'], ['07:00', '07:20'], ['07:40', '08:00'], ['08:20', '08:40'],
+          ['09:00', '09:20'], ['09:40', '10:00'], ['10:20', '10:40'], ['11:00', '11:20'],
+          ['11:40', '12:00'], ['12:20', '12:40'],
+          'BREAK',
+          ['14:20', '14:40'], ['15:00', '15:20'], ['15:40', '16:00'], ['16:20', '16:40'],
+          ['17:00', '17:20'], ['17:40', '18:00'], ['18:20', '18:40'], ['19:00', '19:20'],
+          ['19:40', '20:00'], ['20:20', '20:40'], ['21:00', '—']
+        ]
+      },
+      55: {
+        number: '55',
+        title: 'Автобус № 55',
+        zakharova: [
+          '07:20', '08:00', '08:40', '09:20', '10:00', '10:40', '11:20', '12:00', '12:40', '13:20', '14:00',
+          '16:00', '16:40', '17:20', '18:00', '18:40', '19:20', '20:00', '20:40'
+        ],
+        radiogorka: [
+          '07:00', '07:40', '08:20', '09:00', '09:40', '10:20', '11:00', '11:40', '12:20', '13:00', '13:40',
+          '15:40', '16:20', '17:00', '17:40', '18:20', '19:00', '19:40', '20:20', '21:00'
+        ],
+        tableRows: [
+          ['—', '07:00'], ['07:20', '07:40'], ['08:00', '08:20'], ['08:40', '09:00'],
+          ['09:20', '09:40'], ['10:00', '10:20'], ['10:40', '11:00'], ['11:20', '11:40'],
+          ['12:00', '12:20'], ['12:40', '13:00'], ['13:20', '13:40'], ['14:00', '—'],
+          'BREAK',
+          ['—', '15:40'], ['16:00', '16:20'], ['16:40', '17:00'], ['17:20', '17:40'],
+          ['18:00', '18:20'], ['18:40', '19:00'], ['19:20', '19:40'], ['20:00', '20:20'],
+          ['20:40', '21:00']
+        ]
+      }
+    };
+
+    let currentMode = 'app';
+    let currentRouteIdx = 0;
+
+    function toMin(hhmm) {
+      const [h, m] = hhmm.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function fmtDurLongSec(totalSec) {
+      if (totalSec <= 0) return 'сейчас';
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      const pad = n => String(n).padStart(2, '0');
+      if (h > 0) return h + 'ч ' + pad(m) + 'м ' + pad(s) + 'с';
+      return m + 'м ' + pad(s) + 'с';
+    }
+
+    function fmtDurWidgetSec(totalSec) {
+      if (totalSec <= 0) return 'сейчас';
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      const pad = n => String(n).padStart(2, '0');
+      if (h > 0) return h + 'ч ' + pad(m) + 'м ' + pad(s) + 'с';
+      return pad(m) + ':' + pad(s);
+    }
+
+    function getCurrentMskParts() {
+      const now = new Date();
+      const timeFormatter = new Intl.DateTimeFormat('ru-RU', {
+        timeZone: 'Europe/Moscow',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      });
+      const dateFormatter = new Intl.DateTimeFormat('ru-RU', {
+        timeZone: 'Europe/Moscow',
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short'
+      });
+
+      const parts = timeFormatter.formatToParts(now);
+      const h = Number(parts.find(p => p.type === 'hour').value);
+      const m = Number(parts.find(p => p.type === 'minute').value);
+      const s = Number(parts.find(p => p.type === 'second').value);
+      const pad = n => String(n).padStart(2, '0');
+
+      return {
+        nowSec: h * 3600 + m * 60 + s,
+        nowMin: h * 60 + m,
+        timeStr: pad(h) + ':' + pad(m) + ':' + pad(s),
+        dateStr: dateFormatter.format(now)
+      };
+    }
+
+    function getDirectionStatus(timesArr, nowSec) {
+      const secsArr = timesArr.map(t => toMin(t) * 60);
+      let breakStartIdx = -1;
+      for (let i = 0; i < secsArr.length - 1; i++) {
+        if (secsArr[i + 1] - secsArr[i] >= 90 * 60) {
+          breakStartIdx = i;
+          break;
+        }
+      }
+
+      const nextIdx = secsArr.findIndex(t => t >= nowSec);
+
+      if (nextIdx === -1) {
+        return {
+          past2: [timesArr[timesArr.length - 2], timesArr[timesArr.length - 1]],
+          next3: [timesArr[0], timesArr[1], timesArr[2]],
+          nextTimeStr: timesArr[0],
+          widgetBadge: 'Завтра ' + timesArr[0],
+          fullBanner: 'Рейсы окончены • завтра в ' + timesArr[0],
+          statusType: 'ended',
+          nextIdx: -1
+        };
+      }
+
+      const past2 = [
+        nextIdx - 2 >= 0 ? timesArr[nextIdx - 2] : '--:--',
+        nextIdx - 1 >= 0 ? timesArr[nextIdx - 1] : '--:--'
+      ];
+      const next3 = [
+        timesArr[nextIdx],
+        nextIdx + 1 < timesArr.length ? timesArr[nextIdx + 1] : '--:--',
+        nextIdx + 2 < timesArr.length ? timesArr[nextIdx + 2] : '--:--'
+      ];
+
+      const diffSec = secsArr[nextIdx] - nowSec;
+      const nextStr = timesArr[nextIdx];
+      const isBreakNow = breakStartIdx !== -1 && nextIdx === breakStartIdx + 1 && nowSec > secsArr[breakStartIdx];
+      const isLastBeforeBreak = breakStartIdx !== -1 && nextIdx === breakStartIdx;
+
+      let widgetBadge = fmtDurWidgetSec(diffSec);
+      let fullBanner = 'Ближайший через ' + fmtDurLongSec(diffSec);
+      let statusType = 'normal';
+
+      if (isBreakNow) {
+        widgetBadge = 'Перерыв ' + fmtDurWidgetSec(diffSec);
+        fullBanner = 'Перерыв • след. в ' + nextStr + ' (через ' + fmtDurLongSec(diffSec) + ')';
+        statusType = 'break';
+      } else if (isLastBeforeBreak) {
+        const afterBreakStr = timesArr[breakStartIdx + 1];
+        widgetBadge = 'Посл.! ' + fmtDurWidgetSec(diffSec);
+        fullBanner = 'Последний перед перерывом через ' + fmtDurLongSec(diffSec) + ' • след. в ' + afterBreakStr;
+        statusType = 'last';
+      }
+
+      return { past2, next3, nextTimeStr: nextStr, widgetBadge, fullBanner, statusType, nextIdx };
+    }
+
+    function renderRoutePage(routeKey, nowSec) {
+      const route = ROUTES[routeKey];
+      const stZ = getDirectionStatus(route.zakharova, nowSec);
+      const stR = getDirectionStatus(route.radiogorka, nowSec);
+
+      const badgeStyle = (type) => {
+        if (type === 'break') return 'bg-amber-400/15 text-amber-300 border-amber-400/35';
+        if (type === 'last') return 'bg-orange-500/20 text-orange-300 border-orange-400/40';
+        if (type === 'ended') return 'bg-slate-500/20 text-slate-300 border-slate-400/25';
+        return 'bg-sky-400/15 text-sky-300 border-sky-400/30';
+      };
+
+      const renderCard = (label, st) =>
+        '<div class="glass-panel rounded-2xl p-3 flex flex-col justify-between">' +
+          '<div class="flex items-center justify-between mb-1">' +
+            '<span class="text-[11px] font-semibold uppercase tracking-wider text-sky-300/80">' + label + '</span>' +
+            '<span class="w-2 h-2 rounded-full ' + (st.statusType === 'break' ? 'bg-amber-400' : st.statusType === 'last' ? 'bg-orange-400' : 'bg-sky-400') + '"></span>' +
+          '</div>' +
+          '<div class="text-3xl font-extrabold text-white tracking-tight tabular-nums leading-none my-1">' + st.nextTimeStr + '</div>' +
+          '<div class="mt-1.5 text-[11px] leading-snug font-medium px-2 py-1.5 rounded-xl border ' + badgeStyle(st.statusType) + '">' + st.fullBanner + '</div>' +
+        '</div>';
+
+      const rowsHtml = route.tableRows.map(row => {
+        if (row === 'BREAK') {
+          return '<div class="my-1.5 py-1.5 px-3 rounded-xl bg-amber-400/10 border border-amber-400/25 text-center text-[11px] font-bold uppercase tracking-wider text-amber-300">Обеденный перерыв</div>';
+        }
+        const [zTime, rTime] = row;
+        const cellClass = (timeStr, nextTimeStr, nextIdx) => {
+          if (timeStr === '—') return 'text-sky-200/20';
+          const tSec = toMin(timeStr) * 60;
+          if (nextIdx !== -1 && timeStr === nextTimeStr) {
+            return 'bg-sky-500/15 text-[#38e8ff] font-bold [text-shadow:0_0_10px_rgba(0,210,255,0.75)]';
+          }
+          if (tSec < nowSec) return 'text-sky-200/35 line-through decoration-sky-400/25';
+          return 'text-white/90 font-semibold';
+        };
+        return '<div class="grid grid-cols-2 gap-2 py-1 border-b border-sky-400/10 last:border-0">' +
+          '<div class="text-center py-1 rounded-lg text-sm tabular-nums ' + cellClass(zTime, stZ.nextTimeStr, stZ.nextIdx) + '">' + zTime + '</div>' +
+          '<div class="text-center py-1 rounded-lg text-sm tabular-nums ' + cellClass(rTime, stR.nextTimeStr, stR.nextIdx) + '">' + rTime + '</div>' +
+        '</div>';
+      }).join('');
+
+      return '<div class="space-y-3">' +
+        '<div class="grid grid-cols-2 gap-2.5">' + renderCard('пл. Захарова', stZ) + renderCard('Радиогорка', stR) + '</div>' +
+        '<div class="glass-panel rounded-2xl p-3">' +
+          '<div class="flex items-center justify-between mb-2 pb-2 border-b border-sky-400/20">' +
+            '<span class="text-xs font-bold text-white">Полное расписание • № ' + route.number + '</span>' +
+            '<span class="text-[10px] text-sky-300/75">Синим — ближайший</span>' +
+          '</div>' +
+          '<div class="grid grid-cols-2 gap-2 mb-1.5 text-[11px] font-bold uppercase tracking-wider text-sky-400 text-center">' +
+            '<div>пл. Захарова</div><div>Радиогорка</div>' +
+          '</div>' +
+          '<div class="max-h-[46vh] overflow-y-auto no-scrollbar pr-0.5">' + rowsHtml + '</div>' +
+        '</div>' +
+      '</div>';
+    }
+
+    function renderWidgetColumn(label, st) {
+      let badgeColors = 'text-white/95';
+      if (st.statusType === 'break') badgeColors = 'text-amber-300';
+      if (st.statusType === 'last') badgeColors = 'text-orange-300';
+      if (st.statusType === 'ended') badgeColors = 'text-slate-300';
+
+      return '<div class="flex flex-col items-center justify-between bg-navy-950/45 rounded-xl py-1 px-1 border border-sky-400/15 min-h-0">' +
+        '<div class="text-[11px] font-bold text-sky-100/95 truncate w-full text-center leading-tight">' + label + '</div>' +
+        '<div class="text-[11px] font-semibold ' + badgeColors + ' tabular-nums leading-tight text-center w-full truncate my-0.5">' + st.widgetBadge + '</div>' +
+        '<div class="flex flex-col items-center justify-center gap-0.5 w-full tabular-nums">' +
+          '<span class="text-[11px] text-slate-400/60 leading-none">' + st.past2[0] + '</span>' +
+          '<span class="text-[11px] text-slate-400/80 leading-none">' + st.past2[1] + '</span>' +
+          '<span class="text-[14px] font-bold text-[#38e8ff] leading-none my-0.5" style="text-shadow: 0 0 10px rgba(0, 210, 255, 0.85), 0 0 4px rgba(56, 189, 248, 0.9);">' + st.next3[0] + '</span>' +
+          '<span class="text-[12px] font-medium text-white/95 leading-none">' + st.next3[1] + '</span>' +
+          '<span class="text-[12px] font-normal text-white/75 leading-none">' + st.next3[2] + '</span>' +
+        '</div>' +
+      '</div>';
+    }
+
+    function updateAll() {
+      const { nowSec, timeStr, dateStr } = getCurrentMskParts();
+      document.getElementById('appClock').textContent = timeStr;
+      document.getElementById('appDate').textContent = dateStr;
+      document.getElementById('widgetClock').textContent = timeStr;
+      document.getElementById('page49').innerHTML = renderRoutePage(49, nowSec);
+      document.getElementById('page55').innerHTML = renderRoutePage(55, nowSec);
+      document.getElementById('widget49Cols').innerHTML =
+        renderWidgetColumn('Захарова', getDirectionStatus(ROUTES[49].zakharova, nowSec)) +
+        renderWidgetColumn('Радиогорка', getDirectionStatus(ROUTES[49].radiogorka, nowSec));
+      document.getElementById('widget55Cols').innerHTML =
+        renderWidgetColumn('Захарова', getDirectionStatus(ROUTES[55].zakharova, nowSec)) +
+        renderWidgetColumn('Радиогорка', getDirectionStatus(ROUTES[55].radiogorka, nowSec));
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      const viewApp = document.getElementById('viewApp');
+      const viewWidget = document.getElementById('viewWidget');
+      const btnApp = document.getElementById('btnModeApp');
+      const btnWidget = document.getElementById('btnModeWidget');
+      if (mode === 'app') {
+        viewApp.classList.remove('hidden');
+        viewWidget.classList.add('hidden');
+        btnApp.className = 'px-2.5 py-1.5 rounded-lg transition-all bg-sky-500 text-white shadow-md shadow-sky-500/30';
+        btnWidget.className = 'px-2.5 py-1.5 rounded-lg transition-all text-sky-200/80 hover:text-white';
+      } else {
+        viewApp.classList.add('hidden');
+        viewWidget.classList.remove('hidden');
+        btnWidget.className = 'px-2.5 py-1.5 rounded-lg transition-all bg-sky-500 text-white shadow-md shadow-sky-500/30';
+        btnApp.className = 'px-2.5 py-1.5 rounded-lg transition-all text-sky-200/80 hover:text-white';
+      }
+    }
+
+    function setRoutePage(idx) {
+      currentRouteIdx = idx;
+      document.getElementById('swipeTrack').style.transform = 'translateX(' + (idx === 0 ? '0%' : '-50%') + ')';
+      const activeCls = 'py-2 rounded-lg text-sm font-bold transition-all bg-gradient-to-r from-sky-500 to-cyan-500 text-white shadow-lg shadow-sky-500/25';
+      const inactiveCls = 'py-2 rounded-lg text-sm font-bold transition-all text-sky-200/75 hover:text-white';
+      document.getElementById('tab49').className = idx === 0 ? activeCls : inactiveCls;
+      document.getElementById('tab55').className = idx === 1 ? activeCls : inactiveCls;
+    }
+
+    const swipeEl = document.getElementById('swipeContainer');
+    let touchStartX = 0, touchStartY = 0;
+    swipeEl.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+      touchStartY = e.changedTouches[0].screenY;
+    }, { passive: true });
+    swipeEl.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      const dy = e.changedTouches[0].screenY - touchStartY;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+        if (dx < 0 && currentRouteIdx === 0) setRoutePage(1);
+        else if (dx > 0 && currentRouteIdx === 1) setRoutePage(0);
+      }
+    }, { passive: true });
+
+    updateAll();
+    setInterval(updateAll, 1000);
+  </script>
+</body>
+</html>
